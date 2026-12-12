@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
 
 
 class Project(models.Model):
@@ -29,6 +30,9 @@ class Project(models.Model):
     class Meta:
         verbose_name = "проект"
         verbose_name_plural = "Проекты"
+
+    def get_absolute_url(self):
+        return reverse("projects:detail", kwargs={"pk": self.pk})
 
     def __str__(self):
         return self.name

@@ -32,10 +32,10 @@ class ProfileEditForm(forms.ModelForm):
     def clean_phone(self):
         phone = self.cleaned_data["phone"]
         validate_phone(phone)
-        
+
         digits = phone[-10:]
         phone = f"+7{digits}"
-        
+
         if User.objects.filter(
             phone__in=(phone, f"8{digits}")
         ).exclude(pk=self.instance.pk).exists():
@@ -43,5 +43,5 @@ class ProfileEditForm(forms.ModelForm):
                 "Этот номер телефона уже используется.",
                 code="duplicate_phone"
             )
-        
+
         return phone
