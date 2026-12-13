@@ -1,0 +1,74 @@
+[
+  {
+    "model": "users.user",
+    "pk": 1001,
+    "fields": {
+      "email": "alisa@example.com",
+      "name": "Алиса",
+      "surname": "Лол",
+      "password": "pbkdf2_sha256$1000000$dBKRtBx0bSfZzY2UjGg6IN$sU+4G0zerky3A4WWzUzZwjwg6EH1YWwwrbAtgBzZYnM=",
+      "about": "Разрабатываю интерфейсы и люблю городские проекты.",
+      "favorites": [1002]
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 1002,
+    "fields": {
+      "email": "bublik@example.com",
+      "name": "Бублик",
+      "surname": "Круглик",
+      "password": "pbkdf2_sha256$1000000$kfnrzyltxRsRktUmGGShi1$D/SFqcOgVhvWSkMiJkt6ghVKXmdNr3W2an+UmaGvmow=",
+      "about": "Пишу бэкенд на Python и ищу команду для учебного проекта.",
+      "favorites": [1003]
+    }
+  },
+  {
+    "model": "users.user",
+    "pk": 1003,
+    "fields": {
+      "email": "danik@example.com",
+      "name": "Даня",
+      "surname": "Морозов",
+      "password": "pbkdf2_sha256$1000000$fhYWs3MvlHT3ppNkOo7vpa$KUfhcWl59v7bPr0tdW29ENDQvzUErOV+zYce+NjKj00=",
+      "about": "Занимаюсь дизайном и веду книжный клуб.",
+      "favorites": [1001]
+    }
+  },
+  {
+    "model": "projects.project",
+    "pk": 1001,
+    "fields": {
+      "name": "Карта городских событий",
+      "description": "Собираем на одной карте бесплатные выставки, лекции и встречи.",
+      "owner": 1001,
+      "created_at": "2026-12-11T09:00:00Z",
+      "status": "open",
+      "participants": [1001, 1002]
+    }
+  },
+  {
+    "model": "projects.project",
+    "pk": 1002,
+    "fields": {
+      "name": "Планировщик домашних дел",
+      "description": "Делаем приложение для совместных списков и распределения задач.",
+      "owner": 1002,
+      "created_at": "2026-12-12T09:00:00Z",
+      "status": "open",
+      "participants": [1002, 1003]
+    }
+  },
+  {
+    "model": "projects.project",
+    "pk": 1003,
+    "fields": {
+      "name": "Каталог книжных клубов",
+      "description": "Собрали список клубов с описаниями и расписанием встреч.",
+      "owner": 1003,
+      "created_at": "2026-12-13T09:00:00Z",
+      "status": "closed",
+      "participants": [1003, 1001]
+    }
+  }
+]
