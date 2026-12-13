@@ -29,7 +29,7 @@ class UserListView(ListView):
     model = User
     template_name = "users/participants.html"
     context_object_name = "participants"
-    ordering = ("id",)
+    ordering = ("-id",)
     paginate_by = 12
     filter_fields = {
         "owners-of-favorite-projects": "owned_projects__interested_users",
