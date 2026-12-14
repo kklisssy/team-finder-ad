@@ -2,8 +2,15 @@ from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
 from django.db import models
 
+from team_finder.constants import (
+    USER_ABOUT_MAX_LENGTH,
+    USER_NAME_MAX_LENGTH,
+    USER_PHONE_MAX_LENGTH,
+)
+from team_finder.validators import validate_github_url
+
 from .avatars import generate_avatar
-from .validators import validate_github_url, validate_phone
+from .validators import validate_phone
 
 
 class UserManager(BaseUserManager):
@@ -30,16 +37,16 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField("Email", unique=True)
-    name = models.CharField("Имя", max_length=124)
-    surname = models.CharField("Фамилия", max_length=124)
+    name = models.CharField("Имя", max_length=USER_NAME_MAX_LENGTH)
+    surname = models.CharField("Фамилия", max_length=USER_NAME_MAX_LENGTH)
     avatar = models.ImageField("Аватар", upload_to="avatars/")
     phone = models.CharField(
-        "Номер телефона", max_length=12, validators=[validate_phone]
+        "Номер телефона", max_length=USER_PHONE_MAX_LENGTH, validators=[validate_phone]
     )
     github_url = models.URLField(
         "Ссылка на GitHub", blank=True, validators=[validate_github_url]
     )
-    about = models.TextField("О себе", max_length=256, blank=True)
+    about = models.TextField("О себе", max_length=USER_ABOUT_MAX_LENGTH, blank=True)
     is_active = models.BooleanField("Активный пользователь", default=True)
     is_staff = models.BooleanField("Доступ к админке", default=False)
     favorites = models.ManyToManyField(
@@ -58,6 +65,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     class Meta:
         verbose_name = "пользователь"
         verbose_name_plural = "Пользователи"
+        ordering = ("-id",)
         constraints = [
             models.UniqueConstraint(
                 fields=["phone"],

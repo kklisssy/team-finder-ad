@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.http import JsonResponse
@@ -6,6 +8,8 @@ from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
+
+from team_finder.constants import PAGE_SIZE, ProjectStatus
 
 from .forms import ProjectForm
 from .models import Project
@@ -16,8 +20,7 @@ class ProjectListView(ListView):
     queryset = Project.objects.select_related("owner")
     template_name = "projects/project_list.html"
     context_object_name = "projects"
-    ordering = ("-created_at", "-pk")
-    paginate_by = 12
+    paginate_by = PAGE_SIZE
 
 
 class FavoriteProjectListView(LoginRequiredMixin, ProjectListView):
@@ -33,6 +36,7 @@ class ProjectDetailView(DetailView):
     queryset = Project.objects.select_related("owner").prefetch_related("participants")
     template_name = "projects/project-details.html"
     context_object_name = "project"
+    pk_url_kwarg = "project_id"
 
 
 class ProjectCreateView(LoginRequiredMixin, CreateView):
@@ -52,30 +56,41 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
     template_name = "projects/create-project.html"
     form_class = ProjectForm
     extra_context = {"is_edit": True}
+    pk_url_kwarg = "project_id"
 
     def get_queryset(self):
         return Project.objects.filter(owner=self.request.user)
 
 
 class ProjectCompleteView(LoginRequiredMixin, View):
-    def post(self, request, pk):
-        project = get_object_or_404(Project, pk=pk)
-        if project.owner_id != request.user.pk:
-            return JsonResponse({"status": "error"}, status=403)
-        updated = Project.objects.filter(pk=project.pk, status="open").update(
-            status="closed"
-        )
+    def post(self, request, project_id):
+        project = get_object_or_404(Project.objects.select_related("owner"), pk=project_id)
+        if project.owner != request.user:
+            return JsonResponse(
+                {"status": "error", "message": "Завершить проект может только его автор."},
+                status=HTTPStatus.FORBIDDEN,
+            )
+        project.status = ProjectStatus.CLOSED
+        updated = Project.objects.filter(
+            pk=project_id,
+            status=ProjectStatus.OPEN,
+        ).update(status=project.status)
         if not updated:
-            return JsonResponse({"status": "error"}, status=409)
-        return JsonResponse({"status": "ok", "project_status": "closed"})
+            return JsonResponse(
+                {"status": "error", "message": "Проект уже завершён."},
+                status=HTTPStatus.CONFLICT,
+            )
+        return JsonResponse({"status": "ok", "project_status": project.status})
 
 
 class ProjectParticipationView(LoginRequiredMixin, View):
-    @transaction.atomic
-    def post(self, request, pk):
-        project = get_object_or_404(Project.objects.select_for_update(), pk=pk)
-        if project.owner_id == request.user.pk:
-            return JsonResponse({"status": "error"}, status=403)
+    def post(self, request, project_id):
+        project = get_object_or_404(Project, pk=project_id)
+        if project.owner == request.user:
+            return JsonResponse(
+                {"status": "error", "message": "Автор проекта не может выйти из участников."},
+                status=HTTPStatus.FORBIDDEN,
+            )
 
         participants = project.participants
         is_participant = participants.filter(pk=request.user.pk).exists()
@@ -87,11 +102,10 @@ class ProjectParticipationView(LoginRequiredMixin, View):
 
 
 class ProjectFavoriteView(LoginRequiredMixin, View):
-    @transaction.atomic
-    def post(self, request, pk):
-        project = get_object_or_404(Project.objects.select_for_update(), pk=pk)
+    def post(self, request, project_id):
+        project = get_object_or_404(Project, pk=project_id)
         favorites = request.user.favorites
-        is_favorite = favorites.filter(pk=project.pk).exists()
+        is_favorite = favorites.contains(project)
         if is_favorite:
             favorites.remove(project)
         else:
